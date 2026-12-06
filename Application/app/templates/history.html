@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h2>Purchase history</h2>
+  <form method="get">
+    <label for="customer_id">Customer account</label>
+    <select id="customer_id" name="customer_id" required>
+      <option value="">Choose customer</option>
+      {% for customer in customers %}<option value="{{ customer[0] }}" {% if selected|string == customer[0]|string %}selected{% endif %}>{{ customer[0] }} — {{ customer[1] }} {{ customer[2] }}</option>{% endfor %}
+    </select><br><button type="submit">View purchases</button>
+  </form>
+  {% if selected %}
+  <table><tr><th>Date</th><th>VIN</th><th>Vehicle</th><th>Color</th><th>Price</th><th>Dealer</th></tr>
+    {% for row in rows %}<tr><td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }} {{ row[3] }} {{ row[4] }}</td><td>{{ row[5] }}</td><td>${{'{:,.2f}'.format(row[6])}}</td><td>{{ row[7] }}</td></tr>
+    {% else %}<tr><td colspan="6">No purchases found.</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

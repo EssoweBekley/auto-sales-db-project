@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h2>{{ dealer[0] }} inventory</h2>
+  <p>Current vehicles: <strong>{{ dealer[2] }} / {{ dealer[1] }}</strong></p>
+  <h3>Record a vehicle arrival</h3>
+  <p class="muted">The vehicle must already exist in the VEHICLE table.</p>
+  <form method="post">
+    <label for="vin">VIN</label><input id="vin" name="vin" minlength="17" maxlength="17" required>
+    <br><button type="submit">Add arrival</button>
+  </form>
+</section>
+<section>
+  <h2 id="record-sale">Record sale</h2>
+  <p class="muted">Sold vehicles remain on site until pickup.</p>
+  <form method="post">
+    <input type="hidden" name="action" value="sale">
+    <label for="sale_vin">Active unsold vehicle</label>
+    <select id="sale_vin" name="vin" required>
+      <option value="">Choose vehicle</option>
+      {% for vehicle in sale_vehicles %}<option value="{{ vehicle[0] }}">{{ vehicle[0] }} — {{ vehicle[1] }} {{ vehicle[2] }} {{ vehicle[3] }}</option>{% endfor %}
+    </select>
+    <label for="sale_customer">Customer</label>
+    <select id="sale_customer" name="customer_id" required>
+      <option value="">Choose customer</option>
+      {% for customer in customers %}<option value="{{ customer[0] }}">{{ customer[1] }} {{ customer[2] }} ({{ customer[0] }})</option>{% endfor %}
+    </select>
+    <label for="sale_date">Sale date</label><input id="sale_date" name="sale_date" type="date" value="{{ today.isoformat() }}" required>
+    <label for="sale_price">Sale price</label><input id="sale_price" name="sale_price" type="number" min="0" step="0.01" required>
+    <br><button type="submit">Record sale</button>
+  </form>
+</section>
+<section>
+  <h2>Vehicles on site</h2>
+  <table><tr><th>VIN</th><th>Vehicle</th><th>Color</th><th>Engine</th><th>Transmission</th><th>Status</th><th>Received</th><th>Update details</th></tr>
+  {% for row in rows %}<tr><td>{{ row[0] }}</td><td>{{ row[1] }} {{ row[2] }} {{ row[3] }}</td><td>{{ row[4] }}</td><td>{{ row[5] or '' }}</td><td>{{ row[6] or '' }}</td><td>{{ row[7] }}</td><td>{{ row[8] }}</td>
+    <td><form method="post"><input type="hidden" name="action" value="edit"><input type="hidden" name="vin" value="{{ row[0] }}">
+      <label>Color<input name="color" value="{{ row[4] }}" required></label>
+      <label>Engine<input name="engine" value="{{ row[5] or '' }}"></label>
+      <label>Transmission<input name="transmission" value="{{ row[6] or '' }}"></label>
+      <button type="submit">Save details</button></form></td></tr>
+  {% else %}<tr><td colspan="8">No vehicles currently on site.</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

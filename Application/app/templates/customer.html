@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h2>Create or update account</h2>
+  <form method="post">
+    <label for="customer_id">Existing customer ID (leave blank to register)</label><input id="customer_id" name="customer_id" inputmode="numeric">
+    <label for="email">Email</label><input id="email" name="email" type="email" required>
+    <label for="first_name">First name</label><input id="first_name" name="first_name" required>
+    <label for="last_name">Last name</label><input id="last_name" name="last_name" required>
+    <label for="address">Address</label><input id="address" name="address">
+    <label for="phone">Phone</label><input id="phone" name="phone">
+    <label for="gender">Gender (optional)</label><input id="gender" name="gender">
+    <label for="annual_income">Annual income (optional)</label><input id="annual_income" name="annual_income" type="number" min="0" step="0.01">
+    <br><button type="submit">Save account</button>
+  </form>
+</section>
+<section>
+  <h2>Customers</h2>
+  <table><tr><th>ID</th><th>Email</th><th>Name</th><th>Phone</th><th>Account action</th></tr>
+  {% for row in rows %}<tr>
+    <td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }} {{ row[3] }}</td><td>{{ row[4] or '' }}</td>
+    <td><form method="post" onsubmit="return confirm('Delete this account? Accounts with sales cannot be deleted.');">
+      <input type="hidden" name="action" value="delete"><input type="hidden" name="customer_id" value="{{ row[0] }}">
+      <button type="submit">Delete account</button>
+    </form></td>
+  </tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

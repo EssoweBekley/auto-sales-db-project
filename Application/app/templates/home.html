@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h2>Demo actions</h2>
+  <p>Manage a customer account, view purchase history, or sign in as dealer staff to review inventory and record a vehicle arrival.</p>
+  <p class="muted">This application uses the Oracle schema and sample data in the companion SQL scripts.</p>
+</section>
+{% if dealer %}
+<section>
+  <h2>Signed in as {{ dealer[0] }}</h2>
+  <p>{{ dealer[2] }} of {{ dealer[1] }} vehicles on site.</p>
+  <p><a href="{{ url_for('inventory.inventory') }}">Open dealer inventory</a></p>
+  <p><a href="{{ url_for('inventory.inventory') }}#record-sale">Record a sale</a> · <a href="{{ url_for('main.logout') }}">Log out</a></p>
+</section>
+{% else %}
+<section>
+  <h2>Demo dealer staff sign in</h2>
+  <form method="post" action="{{ url_for('main.login') }}">
+    <label for="dealer_id">Dealer</label>
+    <select id="dealer_id" name="dealer_id">{% for dealer in dealers %}<option value="{{ dealer[0] }}">{{ dealer[1] }}</option>{% endfor %}</select>
+    <label for="password">Demo password</label>
+    <input id="password" type="password" name="password" required>
+    <br><button type="submit">Sign in</button>
+  </form>
+  <small>Use the locally configured demo password. This is demonstration authentication only.</small>
+</section>
+{% endif %}
+{% endblock %}
