@@ -3,13 +3,93 @@
 <section>
   <h2>{{ dealer[0] }} inventory</h2>
   <p>Current vehicles: <strong>{{ dealer[2] }} / {{ dealer[1] }}</strong></p>
-  <h3>Record a vehicle arrival</h3>
-  <p class="muted">The vehicle must already exist in the VEHICLE table.</p>
-  <form method="post">
-    <label for="vin">VIN</label><input id="vin" name="vin" minlength="17" maxlength="17" required>
-    <br><button type="submit">Add arrival</button>
-  </form>
 </section>
+<section>
+  <details>
+  <summary><strong>Create vehicle and add to inventory</strong></summary>
+  <form method="post">
+    <input type="hidden" name="action" value="create_vehicle">
+    <label for="new_vin">VIN (17 characters)</label><input id="new_vin" name="vin" minlength="17" maxlength="17" required>
+    <label for="model_choice">Model</label>
+    <select id="model_choice" name="model_choice" required>
+      <option value="">Choose model</option>
+      {% for model in models %}<option value="{{ model[0] }}">{{ model[2] }} {{ model[3] }} {{ model[4] }}</option>{% endfor %}
+      <option value="custom">Add new</option>
+    </select>
+    <div id="custom_model_fields" hidden>
+      <label for="brand_choice">Brand</label>
+      <select id="brand_choice" name="brand_choice">
+        <option value="">Choose brand</option>
+        {% for brand in dealer_brands %}<option value="{{ brand[0] }}">{{ brand[1] }}</option>{% endfor %}
+        <option value="custom">Add new brand</option>
+      </select>
+      <div id="custom_brand_fields" hidden>
+        <label for="custom_brand_name">Brand name</label><input id="custom_brand_name" name="custom_brand_name" maxlength="100">
+        <label for="custom_brand_origin">Country of origin (optional)</label><input id="custom_brand_origin" name="custom_brand_origin" maxlength="100">
+      </div>
+      <label for="custom_model_name">Model name</label><input id="custom_model_name" name="custom_model_name" maxlength="100">
+      <label for="custom_model_year">Model year</label><input id="custom_model_year" name="custom_model_year" type="number" min="0" max="9999">
+    </div>
+    <label for="style_choice">Body style</label>
+    <select id="style_choice" name="style_choice" required>
+      <option value="">Choose body style</option>
+      {% for style in body_styles %}<option value="{{ style[0] }}">{{ style[1] }}</option>{% endfor %}
+      <option value="custom">Add new</option>
+    </select>
+    <div id="custom_style_fields" hidden>
+      <label for="custom_style_name">Body style name</label><input id="custom_style_name" name="custom_style_name" maxlength="60">
+    </div>
+    <label for="assembly_plant_id">Assembly plant</label>
+    <select id="assembly_plant_id" name="assembly_plant_id" required>
+      <option value="">Choose assembly plant</option>
+      {% for plant in assembly_plants %}<option value="{{ plant[0] }}">{{ plant[1] }}{% if plant[2] or plant[3] %} — {{ plant[2] or '' }}{% if plant[2] and plant[3] %}, {% endif %}{{ plant[3] or '' }}{% endif %}</option>{% endfor %}
+      <option value="custom">Add new</option>
+    </select>
+    <div id="custom_plant_fields" hidden>
+      <label for="custom_plant_name">Plant name</label><input id="custom_plant_name" name="custom_plant_name" maxlength="150">
+      <label for="custom_plant_city">City (optional)</label><input id="custom_plant_city" name="custom_plant_city" maxlength="100">
+      <label for="custom_plant_country">Country (optional)</label><input id="custom_plant_country" name="custom_plant_country" maxlength="100">
+    </div>
+    <label for="new_color">Color</label><input id="new_color" name="new_color" maxlength="50" required>
+    <label for="new_engine">Engine (optional)</label><input id="new_engine" name="engine" maxlength="100">
+    <label for="new_transmission">Transmission (optional)</label><input id="new_transmission" name="transmission" maxlength="100">
+    <br><button type="submit">Create and add vehicle</button>
+  </form>
+  </details>
+</section>
+<script>
+  function toggleModelFields() {
+    const custom = document.getElementById('model_choice').value === 'custom';
+    document.getElementById('custom_model_fields').hidden = !custom;
+    ['brand_choice', 'custom_model_name', 'custom_model_year'].forEach(id => document.getElementById(id).required = custom);
+    if (!custom) {
+      document.getElementById('brand_choice').value = '';
+      document.getElementById('custom_brand_fields').hidden = true;
+      document.getElementById('custom_brand_name').required = false;
+    }
+  }
+  function toggleBrandFields() {
+    const custom = document.getElementById('model_choice').value === 'custom' && document.getElementById('brand_choice').value === 'custom';
+    document.getElementById('custom_brand_fields').hidden = !custom;
+    document.getElementById('custom_brand_name').required = custom;
+  }
+  function toggleStyleFields() {
+    const custom = document.getElementById('style_choice').value === 'custom';
+    document.getElementById('custom_style_fields').hidden = !custom;
+    document.getElementById('custom_style_name').required = custom;
+  }
+  function togglePlantFields() {
+    const custom = document.getElementById('assembly_plant_id').value === 'custom';
+    document.getElementById('custom_plant_fields').hidden = !custom;
+    document.getElementById('custom_plant_name').required = custom;
+  }
+  document.getElementById('model_choice').addEventListener('change', () =>
+    toggleModelFields());
+  document.getElementById('brand_choice').addEventListener('change', toggleBrandFields);
+  document.getElementById('style_choice').addEventListener('change', () =>
+    toggleStyleFields());
+  document.getElementById('assembly_plant_id').addEventListener('change', togglePlantFields);
+</script>
 <section>
   <h2 id="record-sale">Record sale</h2>
   <p class="muted">Sold vehicles remain on site until pickup.</p>
@@ -32,14 +112,20 @@
 </section>
 <section>
   <h2>Vehicles on site</h2>
-  <table><tr><th>VIN</th><th>Vehicle</th><th>Color</th><th>Engine</th><th>Transmission</th><th>Status</th><th>Received</th><th>Update details</th></tr>
+  <table><tr><th>VIN</th><th>Vehicle</th><th>Color</th><th>Engine</th><th>Transmission</th><th>Status</th><th>Received</th><th>Update details</th><th>Inventory action</th></tr>
   {% for row in rows %}<tr><td>{{ row[0] }}</td><td>{{ row[1] }} {{ row[2] }} {{ row[3] }}</td><td>{{ row[4] }}</td><td>{{ row[5] or '' }}</td><td>{{ row[6] or '' }}</td><td>{{ row[7] }}</td><td>{{ row[8] }}</td>
     <td><form method="post"><input type="hidden" name="action" value="edit"><input type="hidden" name="vin" value="{{ row[0] }}">
       <label>Color<input name="color" value="{{ row[4] }}" required></label>
       <label>Engine<input name="engine" value="{{ row[5] or '' }}"></label>
       <label>Transmission<input name="transmission" value="{{ row[6] or '' }}"></label>
-      <button type="submit">Save details</button></form></td></tr>
-  {% else %}<tr><td colspan="8">No vehicles currently on site.</td></tr>{% endfor %}
+      <button type="submit">Save details</button></form></td>
+    <td>
+      <form method="post"><input type="hidden" name="action" value="remove"><input type="hidden" name="vin" value="{{ row[0] }}"><button type="submit">Remove from inventory</button></form>
+      <form method="post"><input type="hidden" name="action" value="switch_dealer"><input type="hidden" name="vin" value="{{ row[0] }}">
+        <label>Switch to<select name="destination_dealer_id" required><option value="">Choose dealer</option>{% for option in dealers if option[0] != session.get('dealer_id') %}<option value="{{ option[0] }}">{{ option[1] }}</option>{% endfor %}</select></label>
+        <button type="submit">Switch dealer</button></form>
+    </td></tr>
+  {% else %}<tr><td colspan="9">No vehicles currently on site.</td></tr>{% endfor %}
   </table>
 </section>
 {% endblock %}

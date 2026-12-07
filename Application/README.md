@@ -1,6 +1,6 @@
 # Automobile Sales Demo App
 
-A small Flask application for the CSE 4701 Oracle automobile-sales project. It demonstrates customer registration and account updates, safe customer deletion, purchase history, demo dealer login, inventory viewing and updates, capacity-checked vehicle arrivals, and staff-recorded sales.
+A small Flask application for the CSE 4701 Oracle automobile-sales project. It demonstrates customer registration and account updates, safe customer deletion, purchase history, demo dealer login, inventory viewing and updates, capacity-checked vehicle arrivals, new vehicle creation, and staff-recorded sales.
 
 ## Project layout
 
@@ -46,10 +46,15 @@ python app.py
 
 Then open <http://127.0.0.1:5000>.
 
+## Inventory demo
+
+Sign in as dealer staff and open Dealer Inventory. Expand **Create vehicle and add to inventory** to choose existing model, body-style, and assembly-plant entries, or select **Add new** to enter any of them. A new model can use a brand carried by the dealer or **Add new brand**; the brand is associated with that dealer. The app checks capacity before saving all required records and the inventory arrival together. The inventory list also lets staff mark active vehicles departed or reassign active, unsold vehicles to another dealer with available capacity.
+
 ## Notes
 
 - Inventory arrival locks the dealer row while checking capacity, then inserts in the same transaction.
 - Recording a sale locks and rechecks the active inventory row, then inserts into `SALE`; it does not mark the vehicle as departed.
-- A vehicle must already exist in `VEHICLE` before it can be received into dealer inventory.
+- New vehicle creation uses an assembly-capable plant and associates its brand with the selected dealer; new brand, model, style, plant, vehicle, and arrival rows are saved in one transaction.
+- Removing a vehicle sets its inventory departure date and preserves any sale. Reassignment updates the existing inventory row and is allowed only for unsold active vehicles when the destination has capacity.
 - Dealer sign-in is shared demo authentication, not employee authentication; the schema has no employee table.
 - Do not push `Application/.env`, database credentials, or `.venv`. The root `.gitignore` excludes local environment and Python cache files.
